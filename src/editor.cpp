@@ -569,7 +569,8 @@ void Editor::cut_line(bool cut)
 //}}}
 //{{{  create_fold
 // with lines selected, fold them up, the fold taking their common indent and
-// the first non-blank line as its title; otherwise make an empty fold here
+// the first non-blank line as its title, and ending with a blank line;
+// otherwise make an empty fold here
 void Editor::create_fold()
 {
     Sel s = get_sel();
@@ -605,6 +606,9 @@ void Editor::create_fold()
         else l->text.erase(0, std::min(indent, leading_spaces(l->text)));
         f->adopt(l, (int)f->kids.size());
     }
+    //end the fold with a blank line so there is somewhere to carry on typing
+    if (f->kids.back()->fold || !is_blank(f->kids.back()->text))
+        f->kids.push_back(Line::make_text());
     v.fold->adopt(f, s.y1);
     v.cy = s.y1;
 
